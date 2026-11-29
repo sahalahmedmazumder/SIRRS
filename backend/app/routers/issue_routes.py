@@ -5,6 +5,7 @@ from app.auth.dependencies import get_current_user
 
 from app.schemas.issue_schema import (
     IssueCreate,
+    IssueUpdate,
     IssueResponse,
     IssueStatusUpdate
 )
@@ -12,6 +13,8 @@ from app.schemas.issue_schema import (
 from app.services.issue_service import (
     get_all_issues,
     create_issue,
+    update_issue,
+    delete_issue,
     update_issue_status
 )
 
@@ -44,6 +47,34 @@ def report_issue(
 
     return create_issue(
         issue_data=issue_data,
+        current_user=current_user
+    )
+
+
+@router.patch("/{issue_id}", response_model=IssueResponse)
+def edit_issue(
+    issue_id: str,
+    issue_data: IssueUpdate,
+    current_user: dict = Depends(get_current_user)
+):
+    """Allow Reporters to edit their own issues."""
+
+    return update_issue(
+        issue_id=issue_id,
+        issue_data=issue_data,
+        current_user=current_user
+    )
+
+
+@router.delete("/{issue_id}")
+def remove_issue(
+    issue_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Allow Reporters to delete their own resolved issues."""
+
+    return delete_issue(
+        issue_id=issue_id,
         current_user=current_user
     )
 
